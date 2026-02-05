@@ -3,7 +3,16 @@ import 'package:simptem/features/terminal/data/ssh_session_models.dart';
 
 typedef SshConnector = Future<SshSessionHandle> Function(SshConnectRequest request);
 
-class SshSessionManager {
+abstract class TerminalSessionManager {
+  Future<SshSessionHandle> connect({
+    required String host,
+    required int port,
+    required String username,
+    required SshAuth auth,
+  });
+}
+
+class SshSessionManager implements TerminalSessionManager {
   final int keepAliveSeconds;
   final SshConnector _connector;
 
