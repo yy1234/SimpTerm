@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simptem/core/di/hosts_providers.dart';
 import 'package:simptem/core/di/security_providers.dart';
 import 'package:simptem/core/di/terminal_providers.dart';
@@ -12,6 +11,8 @@ import 'package:simptem/features/hosts/presentation/hosts_list_page.dart';
 import 'package:simptem/features/terminal/data/ssh_session_manager.dart';
 import 'package:simptem/features/terminal/data/ssh_session_models.dart';
 import 'package:simptem/features/terminal/presentation/terminal_page.dart';
+
+import 'test_app.dart';
 
 class _FakeSshManager implements TerminalSessionManager {
   @override
@@ -58,7 +59,7 @@ void main() {
           credentialVaultProvider.overrideWithValue(vault),
           sshSessionManagerProvider.overrideWithValue(_FakeSshManager()),
         ],
-        child: const MaterialApp(home: HostsListPage()),
+        child: buildTestApp(const HostsListPage()),
       ),
     );
     await tester.pump();

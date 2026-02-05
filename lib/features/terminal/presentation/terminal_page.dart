@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simptem/core/di/providers.dart';
 import 'package:simptem/features/terminal/presentation/keyboard_bar.dart';
+import 'package:simptem/l10n/app_localizations.dart';
 import 'package:xterm/xterm.dart';
 
 class TerminalPage extends ConsumerStatefulWidget {
@@ -53,13 +54,15 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
   Widget build(BuildContext context) {
     final sessionState = ref.watch(terminalSessionControllerProvider);
     _bindSession(sessionState);
+    final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context)!;
 
     final statusText = switch (sessionState.status) {
-      TerminalStatus.connected => 'Connected',
-      TerminalStatus.connecting => 'Connecting',
-      TerminalStatus.error => 'Error',
-      TerminalStatus.disconnected => 'Disconnected',
-      TerminalStatus.idle => 'Disconnected',
+      TerminalStatus.connected => loc.terminalStatusConnected,
+      TerminalStatus.connecting => loc.terminalStatusConnecting,
+      TerminalStatus.error => loc.terminalStatusError,
+      TerminalStatus.disconnected => loc.terminalStatusDisconnected,
+      TerminalStatus.idle => loc.terminalStatusDisconnected,
     };
 
     return Scaffold(
@@ -71,26 +74,26 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
               child: Row(
                 children: [
                   Text(
-                    sessionState.host ?? 'Terminal',
-                    style: Theme.of(context).textTheme.titleMedium,
+                    sessionState.host ?? loc.terminalTitle,
+                    style: theme.textTheme.titleMedium,
                   ),
                   const Spacer(),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0B1220),
+                      color: theme.colorScheme.surfaceVariant,
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: const Color(0xFF1E293B)),
+                      border: Border.all(color: theme.colorScheme.outline),
                     ),
                     child: Text(statusText),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1, color: Color(0xFF1E293B)),
+            Divider(height: 1, color: theme.colorScheme.outline),
             Expanded(
               child: Container(
-                color: const Color(0xFF020617),
+                color: theme.colorScheme.surface,
                 child: TerminalView(
                   _terminal,
                   autofocus: true,
@@ -98,7 +101,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
                 ),
               ),
             ),
-            const Divider(height: 1, color: Color(0xFF1E293B)),
+            Divider(height: 1, color: theme.colorScheme.outline),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: KeyboardBar(

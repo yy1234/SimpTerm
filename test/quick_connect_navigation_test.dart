@@ -11,6 +11,8 @@ import 'package:simptem/features/hosts/presentation/quick_connect_sheet.dart';
 import 'package:simptem/features/terminal/data/ssh_session_manager.dart';
 import 'package:simptem/features/terminal/data/ssh_session_models.dart';
 
+import 'test_app.dart';
+
 class _FakeSshManager implements TerminalSessionManager {
   @override
   Future<SshSessionHandle> connect({
@@ -34,7 +36,7 @@ void main() {
           sshSessionManagerProvider.overrideWithValue(_FakeSshManager()),
           credentialVaultProvider.overrideWithValue(vault),
         ],
-        child: const MaterialApp(home: HostsListPage()),
+        child: buildTestApp(const HostsListPage()),
       ),
     );
 

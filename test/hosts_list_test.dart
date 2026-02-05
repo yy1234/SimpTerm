@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simptem/core/di/hosts_providers.dart';
 import 'package:simptem/features/hosts/data/host_repository.dart';
 import 'package:simptem/features/hosts/presentation/hosts_list_page.dart';
+
+import 'test_app.dart';
 
 void main() {
   testWidgets('hosts list shows empty state', (tester) async {
@@ -11,7 +12,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [hostRepositoryProvider.overrideWithValue(repo)],
-        child: const MaterialApp(home: HostsListPage()),
+        child: buildTestApp(const HostsListPage()),
       ),
     );
     await tester.pump();

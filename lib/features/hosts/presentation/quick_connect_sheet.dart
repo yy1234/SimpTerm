@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simptem/features/hosts/application/quick_connect_controller.dart';
 import 'package:simptem/features/hosts/application/ssh_uri_parser.dart';
 import 'package:simptem/features/terminal/presentation/terminal_page.dart';
+import 'package:simptem/l10n/app_localizations.dart';
 
 class QuickConnectSheet extends ConsumerStatefulWidget {
   const QuickConnectSheet({super.key});
@@ -64,17 +65,31 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
     );
   }
 
+  String? _errorMessage(QuickConnectError? error, String? details, AppLocalizations loc) {
+    if (error == null) return null;
+    return switch (error) {
+      QuickConnectError.clipboardEmpty => loc.errorClipboardEmpty,
+      QuickConnectError.invalidSshCommand => loc.errorInvalidSshCommand,
+      QuickConnectError.readKeyFailed => loc.errorReadKeyFailed,
+      QuickConnectError.incompleteForm => loc.errorIncompleteForm,
+      QuickConnectError.connectFailed =>
+        details != null && details.trim().isNotEmpty
+            ? loc.errorConnectionFailedWithDetails(details)
+            : loc.errorConnectFailed,
+    };
+  }
+
   Future<void> _importFromClipboard() async {
     final controller = ref.read(quickConnectControllerProvider.notifier);
     final data = await Clipboard.getData('text/plain');
     final raw = data?.text ?? '';
     if (raw.trim().isEmpty) {
-      controller.setError('剪贴板为空');
+      controller.setError(QuickConnectError.clipboardEmpty);
       return;
     }
     final parsed = parseSshTarget(raw);
     if (parsed == null) {
-      controller.setError('无法解析 SSH 命令');
+      controller.setError(QuickConnectError.invalidSshCommand);
       return;
     }
     controller.updateHost(parsed.host);
@@ -96,18 +111,22 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
       final content = await File(path).readAsString();
       controller.updatePrivateKey(content);
     } catch (_) {
-      controller.setError('读取私钥失败');
+      controller.setError(QuickConnectError.readKeyFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context)!;
     final state = ref.watch(quickConnectControllerProvider);
     final controller = ref.read(quickConnectControllerProvider.notifier);
+    final errorText = _errorMessage(state.error, state.errorDetails, loc);
+    final surface = theme.colorScheme.surface;
+    final outlineVariant = theme.colorScheme.outlineVariant;
 
     return Material(
-      color: const Color(0xFF0B1220),
+      color: surface,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -127,7 +146,7 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                     width: 44,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF334155),
+                      color: outlineVariant,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -135,20 +154,20 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Text('Quick Connect', style: theme.textTheme.titleLarge),
+                    Text(loc.quickConnectTitle, style: theme.textTheme.titleLarge),
                     const Spacer(),
                     TextButton.icon(
                       onPressed: _importFromClipboard,
                       icon: const Icon(Icons.content_paste, size: 18),
-                      label: const Text('导入命令'),
+                      label: Text(loc.quickConnectImport),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 SegmentedButton<AuthType>(
-                  segments: const [
-                    ButtonSegment(value: AuthType.password, label: Text('Password')),
-                    ButtonSegment(value: AuthType.key, label: Text('Private Key')),
+                  segments: [
+                    ButtonSegment(value: AuthType.password, label: Text(loc.quickConnectPassword)),
+                    ButtonSegment(value: AuthType.key, label: Text(loc.quickConnectPrivateKey)),
                   ],
                   selected: {state.authType},
                   onSelectionChanged: (value) {
@@ -157,35 +176,35 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                 ),
                 const SizedBox(height: 16),
                 _Field(
-                  label: 'Host / IP',
+                  label: loc.quickConnectHostLabel,
                   icon: Icons.language,
-                  hint: '192.168.0.10',
+                  hint: loc.quickConnectHostHint,
                   controller: _hostController,
                   onChanged: controller.updateHost,
                 ),
                 const SizedBox(height: 12),
                 _Field(
-                  label: 'Username',
+                  label: loc.quickConnectUsername,
                   icon: Icons.person_outline,
-                  hint: 'root',
+                  hint: loc.quickConnectUsernameHint,
                   controller: _usernameController,
                   onChanged: controller.updateUsername,
                 ),
                 const SizedBox(height: 12),
                 if (state.authType == AuthType.password)
                   _Field(
-                    label: 'Password',
+                    label: loc.quickConnectPassword,
                     icon: Icons.lock_outline,
                     obscure: true,
-                    hint: 'Required',
+                    hint: loc.quickConnectPasswordHint,
                     controller: _passwordController,
                     onChanged: controller.updatePassword,
                   ),
                 if (state.authType == AuthType.key) ...[
                   _Field(
-                    label: 'Private Key',
+                    label: loc.quickConnectPrivateKey,
                     icon: Icons.key_outlined,
-                    hint: '粘贴或导入私钥',
+                    hint: loc.quickConnectPrivateKeyHint,
                     controller: _privateKeyController,
                     onChanged: controller.updatePrivateKey,
                     minLines: 4,
@@ -199,7 +218,7 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                         child: OutlinedButton.icon(
                           onPressed: _importKeyFile,
                           icon: const Icon(Icons.upload_file_outlined, size: 18),
-                          label: const Text('导入私钥文件'),
+                          label: Text(loc.quickConnectImportKeyFile),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -209,21 +228,22 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                             final data = await Clipboard.getData('text/plain');
                             final text = data?.text ?? '';
                             if (text.trim().isEmpty) {
-                              controller.setError('剪贴板为空');
+                              controller.setError(QuickConnectError.clipboardEmpty);
                               return;
                             }
                             controller.updatePrivateKey(text);
                           },
                           icon: const Icon(Icons.content_paste, size: 18),
-                          label: const Text('粘贴私钥'),
+                          label: Text(loc.quickConnectPasteKey),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   _Field(
-                    label: 'Passphrase (optional)',
+                    label: loc.quickConnectPassphrase,
                     icon: Icons.lock_open_outlined,
+                    hint: loc.quickConnectEnterField(loc.quickConnectPassphrase),
                     controller: _passphraseController,
                     onChanged: controller.updatePassphrase,
                   ),
@@ -233,7 +253,7 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                   children: [
                     Expanded(
                       child: _Field(
-                        label: 'Port',
+                        label: loc.quickConnectPort,
                         icon: Icons.numbers,
                         hint: '22',
                         controller: _portController,
@@ -251,16 +271,16 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                       child: SwitchListTile.adaptive(
                         value: state.saveHost,
                         onChanged: controller.toggleSaveHost,
-                        title: const Text('Save'),
+                        title: Text(loc.quickConnectSave),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
                   ],
                 ),
-                if (state.error != null) ...[
+                if (errorText != null) ...[
                   const SizedBox(height: 12),
                   Text(
-                    state.error!,
+                    errorText,
                     style: theme.textTheme.bodySmall?.copyWith(color: Colors.redAccent),
                   ),
                 ],
@@ -286,7 +306,7 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Connect'),
+                        : Text(loc.quickConnectConnect),
                   ),
                 ),
               ],
@@ -341,20 +361,20 @@ class _Field extends StatelessWidget {
           ),
           cursorColor: theme.colorScheme.onSurface,
           decoration: InputDecoration(
-            hintText: hint ?? 'Enter $label',
+            hintText: hint,
             prefixIcon: Icon(icon),
             filled: true,
-            fillColor: const Color(0xFF0B1220),
+            fillColor: theme.colorScheme.surfaceVariant,
             hintStyle: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface.withOpacity(0.6),
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFF1E293B)),
+              borderSide: BorderSide(color: theme.colorScheme.outline),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFF1E293B)),
+              borderSide: BorderSide(color: theme.colorScheme.outline),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),

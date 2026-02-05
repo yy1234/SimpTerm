@@ -12,6 +12,22 @@ part 'quick_connect_controller.g.dart';
 
 enum AuthType { password, key }
 
+enum QuickConnectError {
+  clipboardEmpty,
+  invalidSshCommand,
+  readKeyFailed,
+  incompleteForm,
+  connectFailed,
+}
+
+
+class _Unset {
+  const _Unset();
+}
+
+const _unset = _Unset();
+
+
 @immutable
 class QuickConnectState {
   final AuthType authType;
@@ -23,7 +39,8 @@ class QuickConnectState {
   final int port;
   final bool saveHost;
   final bool isLoading;
-  final String? error;
+  final QuickConnectError? error;
+  final String? errorDetails;
 
   const QuickConnectState({
     required this.authType,
@@ -36,6 +53,7 @@ class QuickConnectState {
     this.saveHost = true,
     this.isLoading = false,
     this.error,
+    this.errorDetails,
   });
 
   bool get isValid {
@@ -57,7 +75,8 @@ class QuickConnectState {
     int? port,
     bool? saveHost,
     bool? isLoading,
-    String? error,
+    Object? error = _unset,
+    Object? errorDetails = _unset,
   }) {
     return QuickConnectState(
       authType: authType ?? this.authType,
@@ -69,7 +88,8 @@ class QuickConnectState {
       port: port ?? this.port,
       saveHost: saveHost ?? this.saveHost,
       isLoading: isLoading ?? this.isLoading,
-      error: error,
+      error: error == _unset ? this.error : error as QuickConnectError?,
+      errorDetails: errorDetails == _unset ? this.errorDetails : errorDetails as String?,
     );
   }
 }
@@ -89,48 +109,55 @@ class QuickConnectController extends _$QuickConnectController {
   }
 
   void updateAuthType(AuthType value) {
-    state = state.copyWith(authType: value, error: null);
+    state = state.copyWith(authType: value, error: null, errorDetails: null);
   }
 
   void updateHost(String value) {
-    state = state.copyWith(host: value, error: null);
+    state = state.copyWith(host: value, error: null, errorDetails: null);
   }
 
   void updateUsername(String value) {
-    state = state.copyWith(username: value, error: null);
+    state = state.copyWith(username: value, error: null, errorDetails: null);
   }
 
   void updatePassword(String value) {
-    state = state.copyWith(password: value, error: null);
+    state = state.copyWith(password: value, error: null, errorDetails: null);
   }
 
   void updatePrivateKey(String value) {
-    state = state.copyWith(privateKey: value, error: null);
+    state = state.copyWith(privateKey: value, error: null, errorDetails: null);
   }
 
   void updatePassphrase(String value) {
-    state = state.copyWith(passphrase: value, error: null);
+    state = state.copyWith(passphrase: value, error: null, errorDetails: null);
   }
 
   void updatePort(int value) {
-    state = state.copyWith(port: value, error: null);
+    state = state.copyWith(port: value, error: null, errorDetails: null);
   }
 
   void toggleSaveHost(bool value) {
-    state = state.copyWith(saveHost: value, error: null);
+    state = state.copyWith(saveHost: value, error: null, errorDetails: null);
   }
 
-  void setError(String message) {
-    state = state.copyWith(error: message, isLoading: false);
+  void setError(QuickConnectError error, {String? details}) {
+    state = state.copyWith(
+      error: error,
+      errorDetails: details,
+      isLoading: false,
+    );
   }
 
   Future<bool> connect() async {
     if (!state.isValid) {
-      state = state.copyWith(error: '请填写完整连接信息');
+      state = state.copyWith(
+        error: QuickConnectError.incompleteForm,
+        errorDetails: null,
+      );
       return false;
     }
 
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, error: null, errorDetails: null);
 
     final auth = switch (state.authType) {
       AuthType.password => SshAuth.password(state.password),
@@ -185,7 +212,8 @@ class QuickConnectController extends _$QuickConnectController {
 
     state = state.copyWith(
       isLoading: false,
-      error: ok ? null : (terminalState.error ?? '连接失败'),
+      error: ok ? null : QuickConnectError.connectFailed,
+      errorDetails: ok ? null : terminalState.error,
     );
 
     return ok;
