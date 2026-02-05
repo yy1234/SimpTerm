@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:simptem/features/hosts/presentation/quick_connect_sheet.dart';
 
 class HostsListPage extends StatelessWidget {
   const HostsListPage({super.key});
@@ -8,7 +9,17 @@ class HostsListPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: const Color(0xFF0B1220),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            builder: (_) => const QuickConnectSheet(),
+          );
+        },
         child: const Icon(Icons.add),
       ),
       body: SafeArea(
