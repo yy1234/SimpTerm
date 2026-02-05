@@ -1,0 +1,3 @@
+class ThemePresets {
+  const ThemePresets();
+}
