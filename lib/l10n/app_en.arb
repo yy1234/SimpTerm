@@ -1,0 +1,64 @@
+{
+  "appTitle": "SimpTerm",
+  "navHosts": "Hosts",
+  "navTerminal": "Terminal",
+  "navSettings": "Settings",
+  "settingsTitle": "Settings",
+  "settingsThemeLabel": "Theme",
+  "settingsLanguageLabel": "Language",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageEnglish": "English",
+  "languageChinese": "Chinese",
+  "hostsTitle": "Hosts",
+  "hostsSearchHint": "Search hosts",
+  "hostsEmptyTitle": "No hosts yet",
+  "hostsEmptySubtitle": "Tap + to connect quickly",
+  "hostsLoadFailed": "Load failed: {error}",
+  "quickConnectTitle": "Quick Connect",
+  "quickConnectImport": "Import",
+  "quickConnectPassword": "Password",
+  "quickConnectPrivateKey": "Private Key",
+  "quickConnectHostLabel": "Host / IP",
+  "quickConnectHostHint": "192.168.0.10",
+  "quickConnectUsername": "Username",
+  "quickConnectUsernameHint": "root",
+  "quickConnectPasswordHint": "Required",
+  "quickConnectPrivateKeyHint": "Paste or import private key",
+  "quickConnectImportKeyFile": "Import key file",
+  "quickConnectPasteKey": "Paste key",
+  "quickConnectPassphrase": "Passphrase (optional)",
+  "quickConnectPort": "Port",
+  "quickConnectSave": "Save",
+  "quickConnectConnect": "Connect",
+  "quickConnectEnterField": "Enter {label}",
+  "terminalTitle": "Terminal",
+  "terminalStatusConnected": "Connected",
+  "terminalStatusConnecting": "Connecting",
+  "terminalStatusError": "Error",
+  "terminalStatusDisconnected": "Disconnected",
+  "errorClipboardEmpty": "Clipboard is empty",
+  "errorInvalidSshCommand": "Invalid SSH command",
+  "errorReadKeyFailed": "Failed to read private key",
+  "errorIncompleteForm": "Please complete connection info",
+  "errorConnectFailed": "Connection failed",
+  "errorMissingCredentials": "Missing credentials. Reconnect and enable Save.",
+  "errorCorruptCredentials": "Credentials are corrupted. Reconnect.",
+  "errorConnectionFailedWithDetails": "Connection failed: {details}",
+  "@hostsLoadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "@quickConnectEnterField": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "@errorConnectionFailedWithDetails": {
+    "placeholders": {
+      "details": {}
+    }
+  }
+}

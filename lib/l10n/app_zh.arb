@@ -1,0 +1,64 @@
+{
+  "appTitle": "SimpTerm",
+  "navHosts": "主机",
+  "navTerminal": "终端",
+  "navSettings": "设置",
+  "settingsTitle": "设置",
+  "settingsThemeLabel": "主题",
+  "settingsLanguageLabel": "语言",
+  "themeSystem": "系统",
+  "themeLight": "浅色",
+  "themeDark": "深色",
+  "languageEnglish": "英文",
+  "languageChinese": "中文",
+  "hostsTitle": "主机",
+  "hostsSearchHint": "搜索主机",
+  "hostsEmptyTitle": "暂无主机",
+  "hostsEmptySubtitle": "点击 + 快速连接",
+  "hostsLoadFailed": "加载失败: {error}",
+  "quickConnectTitle": "快速连接",
+  "quickConnectImport": "导入",
+  "quickConnectPassword": "密码",
+  "quickConnectPrivateKey": "私钥",
+  "quickConnectHostLabel": "主机 / IP",
+  "quickConnectHostHint": "192.168.0.10",
+  "quickConnectUsername": "用户名",
+  "quickConnectUsernameHint": "root",
+  "quickConnectPasswordHint": "必填",
+  "quickConnectPrivateKeyHint": "粘贴或导入私钥",
+  "quickConnectImportKeyFile": "导入私钥文件",
+  "quickConnectPasteKey": "粘贴私钥",
+  "quickConnectPassphrase": "口令（可选）",
+  "quickConnectPort": "端口",
+  "quickConnectSave": "保存",
+  "quickConnectConnect": "连接",
+  "quickConnectEnterField": "请输入{label}",
+  "terminalTitle": "终端",
+  "terminalStatusConnected": "已连接",
+  "terminalStatusConnecting": "连接中",
+  "terminalStatusError": "错误",
+  "terminalStatusDisconnected": "已断开",
+  "errorClipboardEmpty": "剪贴板为空",
+  "errorInvalidSshCommand": "无法解析 SSH 命令",
+  "errorReadKeyFailed": "读取私钥失败",
+  "errorIncompleteForm": "请填写完整连接信息",
+  "errorConnectFailed": "连接失败",
+  "errorMissingCredentials": "未保存凭据，请重新连接并开启保存",
+  "errorCorruptCredentials": "凭据已损坏，请重新连接",
+  "errorConnectionFailedWithDetails": "连接失败：{details}",
+  "@hostsLoadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "@quickConnectEnterField": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "@errorConnectionFailedWithDetails": {
+    "placeholders": {
+      "details": {}
+    }
+  }
+}
