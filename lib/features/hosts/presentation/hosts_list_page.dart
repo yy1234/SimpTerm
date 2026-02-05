@@ -1,12 +1,81 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simptem/core/di/hosts_providers.dart';
+import 'package:simptem/features/hosts/data/models/host.dart';
+import 'package:simptem/core/di/security_providers.dart';
+import 'package:simptem/core/di/terminal_providers.dart';
 import 'package:simptem/features/hosts/presentation/quick_connect_sheet.dart';
+import 'package:simptem/features/hosts/application/host_credentials.dart';
 import 'package:simptem/features/hosts/presentation/widgets/host_card.dart';
+import 'package:simptem/features/terminal/application/terminal_session_controller.dart';
+import 'package:simptem/features/terminal/data/ssh_session_models.dart';
+import 'package:simptem/features/terminal/presentation/terminal_page.dart';
 
 class HostsListPage extends ConsumerWidget {
   const HostsListPage({super.key});
 
+
+  Future<void> _connectFromHistory(BuildContext context, WidgetRef ref, Host host) async {
+    final vault = ref.read(credentialVaultProvider);
+    final repo = ref.read(hostRepositoryProvider);
+    final raw = await vault.read(
+      credentialId(
+        host: host.hostname,
+        port: host.port,
+        username: host.username,
+        authType: host.authType,
+      ),
+    );
+    if (!context.mounted) return;
+    if (raw == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('未保存凭据，请重新连接并开启 Save')),
+      );
+      return;
+    }
+
+    HostCredentialPayload payload;
+    try {
+      payload = decodeCredentialPayload(raw);
+    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('凭据已损坏，请重新连接')),
+      );
+      return;
+    }
+
+    final auth = payload.authType == 'password'
+        ? SshAuth.password(payload.password ?? '')
+        : SshAuth.key(
+            privateKey: payload.privateKey ?? '',
+            passphrase: payload.passphrase?.trim().isEmpty == true ? null : payload.passphrase,
+          );
+
+    final controller = ref.read(terminalSessionControllerProvider.notifier);
+    await controller.connect(
+      TerminalConnectRequest(
+        host: host.hostname,
+        port: host.port,
+        username: host.username,
+        auth: auth,
+      ),
+    );
+
+    final state = ref.read(terminalSessionControllerProvider);
+    if (!context.mounted) return;
+    if (state.status == TerminalStatus.connected) {
+      host.lastUsedAt = DateTime.now();
+      await repo.upsert(host);
+      if (!context.mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const TerminalPage()),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(state.error ?? '连接失败')),
+      );
+    }
+  }
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -116,11 +185,14 @@ class HostsListPage extends ConsumerWidget {
                       separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final host = items[index];
-                        return HostCard(
-                          alias: host.alias,
-                          host: host.hostname,
-                          username: host.username,
-                          icon: Icons.lan_outlined,
+                        return GestureDetector(
+                          onTap: () => _connectFromHistory(context, ref, host),
+                          child: HostCard(
+                            alias: host.alias,
+                            host: host.hostname,
+                            username: host.username,
+                            icon: Icons.lan_outlined,
+                          ),
                         );
                       },
                     );

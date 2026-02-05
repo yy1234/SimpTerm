@@ -12,11 +12,14 @@ class AppTheme {
     );
     final scheme = baseScheme.copyWith(primary: seed);
     final baseText = ThemeData.dark().textTheme;
+    final textTheme = GoogleFonts.config.allowRuntimeFetching
+        ? GoogleFonts.ibmPlexSansTextTheme(baseText)
+        : baseText;
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: const Color(0xFF0F172A),
-      textTheme: GoogleFonts.ibmPlexSansTextTheme(baseText),
+      textTheme: textTheme,
     );
   }
 }

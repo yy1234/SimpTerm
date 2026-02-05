@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simptem/core/di/hosts_providers.dart';
+import 'package:simptem/core/di/security_providers.dart';
 import 'package:simptem/core/di/terminal_providers.dart';
+import 'package:simptem/core/security/credential_vault.dart';
 import 'package:simptem/features/hosts/data/host_repository.dart';
 import 'package:simptem/features/hosts/presentation/hosts_list_page.dart';
 import 'package:simptem/features/hosts/presentation/quick_connect_sheet.dart';
@@ -24,11 +26,13 @@ class _FakeSshManager implements TerminalSessionManager {
 void main() {
   testWidgets('connect closes quick connect sheet', (tester) async {
     final repo = InMemoryHostRepository();
+    final vault = InMemoryCredentialVault();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           hostRepositoryProvider.overrideWithValue(repo),
           sshSessionManagerProvider.overrideWithValue(_FakeSshManager()),
+          credentialVaultProvider.overrideWithValue(vault),
         ],
         child: const MaterialApp(home: HostsListPage()),
       ),

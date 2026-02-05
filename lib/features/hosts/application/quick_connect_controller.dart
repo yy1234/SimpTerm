@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:simptem/core/di/hosts_providers.dart';
+import 'package:simptem/core/di/security_providers.dart';
 import 'package:simptem/core/di/terminal_providers.dart';
 import 'package:simptem/features/terminal/application/terminal_session_controller.dart';
 import 'package:simptem/features/terminal/data/ssh_session_models.dart';
 import 'package:simptem/features/hosts/data/models/host.dart';
+import 'package:simptem/features/hosts/application/host_credentials.dart';
 
 part 'quick_connect_controller.g.dart';
 
@@ -153,14 +155,32 @@ class QuickConnectController extends _$QuickConnectController {
 
     if (ok && state.saveHost) {
       final repo = ref.read(hostRepositoryProvider);
+      final vault = ref.read(credentialVaultProvider);
+      final authType = state.authType == AuthType.password ? 'password' : 'key';
       final host = Host()
         ..alias = state.host.trim()
         ..hostname = state.host.trim()
         ..port = state.port
         ..username = state.username.trim()
-        ..authType = state.authType.name
+        ..authType = authType
         ..lastUsedAt = DateTime.now();
       await repo.upsert(host);
+
+      final payload = state.authType == AuthType.password
+          ? HostCredentialPayload.password(state.password)
+          : HostCredentialPayload.key(
+              state.privateKey,
+              passphrase: state.passphrase.trim().isEmpty ? null : state.passphrase,
+            );
+      await vault.save(
+        credentialId(
+          host: host.hostname,
+          port: host.port,
+          username: host.username,
+          authType: host.authType,
+        ),
+        encodeCredentialPayload(payload),
+      );
     }
 
     state = state.copyWith(

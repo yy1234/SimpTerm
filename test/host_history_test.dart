@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simptem/core/di/hosts_providers.dart';
+import 'package:simptem/core/di/security_providers.dart';
 import 'package:simptem/core/di/terminal_providers.dart';
+import 'package:simptem/core/security/credential_vault.dart';
 import 'package:simptem/features/hosts/application/quick_connect_controller.dart';
 import 'package:simptem/features/hosts/data/host_repository.dart';
 import 'package:simptem/features/terminal/data/ssh_session_manager.dart';
@@ -22,10 +24,12 @@ class _FakeSshManager implements TerminalSessionManager {
 void main() {
   test('connect saves host when saveHost enabled', () async {
     final repo = InMemoryHostRepository();
+    final vault = InMemoryCredentialVault();
     final container = ProviderContainer(
       overrides: [
         hostRepositoryProvider.overrideWithValue(repo),
         sshSessionManagerProvider.overrideWithValue(_FakeSshManager()),
+        credentialVaultProvider.overrideWithValue(vault),
       ],
     );
     addTearDown(container.dispose);
