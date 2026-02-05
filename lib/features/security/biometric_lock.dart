@@ -1,0 +1,3 @@
+class BiometricLock {
+  const BiometricLock();
+}
