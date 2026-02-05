@@ -37,6 +37,7 @@ dependencies:
   go_router: ^14.2.0
   isar: ^3.1.0
   isar_flutter_libs: ^3.1.0
+  cryptography: ^2.7.0
 
 dev_dependencies:
   flutter_test:

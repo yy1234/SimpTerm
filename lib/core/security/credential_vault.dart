@@ -1,0 +1,3 @@
+class CredentialVault {
+  const CredentialVault();
+}
