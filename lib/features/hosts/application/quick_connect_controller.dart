@@ -1,5 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:simptem/core/di/hosts_providers.dart';
+import 'package:simptem/core/di/terminal_providers.dart';
+import 'package:simptem/features/terminal/application/terminal_session_controller.dart';
+import 'package:simptem/features/terminal/data/ssh_session_models.dart';
+import 'package:simptem/features/hosts/data/models/host.dart';
 
 part 'quick_connect_controller.g.dart';
 
@@ -113,8 +118,56 @@ class QuickConnectController extends _$QuickConnectController {
     state = state.copyWith(saveHost: value, error: null);
   }
 
-  Future<void> connect() async {
+  void setError(String message) {
+    state = state.copyWith(error: message, isLoading: false);
+  }
+
+  Future<bool> connect() async {
+    if (!state.isValid) {
+      state = state.copyWith(error: '请填写完整连接信息');
+      return false;
+    }
+
     state = state.copyWith(isLoading: true, error: null);
-    state = state.copyWith(isLoading: false);
+
+    final auth = switch (state.authType) {
+      AuthType.password => SshAuth.password(state.password),
+      AuthType.key => SshAuth.key(
+          privateKey: state.privateKey,
+          passphrase: state.passphrase.trim().isEmpty ? null : state.passphrase,
+        ),
+    };
+
+    final controller = ref.read(terminalSessionControllerProvider.notifier);
+    await controller.connect(
+      TerminalConnectRequest(
+        host: state.host.trim(),
+        port: state.port,
+        username: state.username.trim(),
+        auth: auth,
+      ),
+    );
+
+    final terminalState = ref.read(terminalSessionControllerProvider);
+    final ok = terminalState.status == TerminalStatus.connected;
+
+    if (ok && state.saveHost) {
+      final repo = ref.read(hostRepositoryProvider);
+      final host = Host()
+        ..alias = state.host.trim()
+        ..hostname = state.host.trim()
+        ..port = state.port
+        ..username = state.username.trim()
+        ..authType = state.authType.name
+        ..lastUsedAt = DateTime.now();
+      await repo.upsert(host);
+    }
+
+    state = state.copyWith(
+      isLoading: false,
+      error: ok ? null : (terminalState.error ?? '连接失败'),
+    );
+
+    return ok;
   }
 }

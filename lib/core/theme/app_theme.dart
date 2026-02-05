@@ -11,11 +11,12 @@ class AppTheme {
       surface: const Color(0xFF111827),
     );
     final scheme = baseScheme.copyWith(primary: seed);
+    final baseText = ThemeData.dark().textTheme;
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: const Color(0xFF0F172A),
-      textTheme: GoogleFonts.ibmPlexSansTextTheme(),
+      textTheme: GoogleFonts.ibmPlexSansTextTheme(baseText),
     );
   }
 }

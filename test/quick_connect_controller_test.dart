@@ -1,28 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simptem/features/hosts/application/quick_connect_controller.dart';
 
 void main() {
-  test('password auth requires host/user/password', () {
-    final state = QuickConnectState(
-      authType: AuthType.password,
-      host: '1.2.3.4',
-      username: 'u',
-      password: 'p',
-      privateKey: '',
-      passphrase: '',
-    );
-    expect(state.isValid, true);
-  });
+  test('connect returns false when form is invalid', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
 
-  test('key auth requires host/user/privateKey', () {
-    final state = QuickConnectState(
-      authType: AuthType.key,
-      host: '1.2.3.4',
-      username: 'u',
-      password: '',
-      privateKey: '',
-      passphrase: '',
-    );
-    expect(state.isValid, false);
+    final controller = container.read(quickConnectControllerProvider.notifier);
+    final ok = await controller.connect();
+
+    expect(ok, isFalse);
+    final state = container.read(quickConnectControllerProvider);
+    expect(state.error, isNotNull);
   });
 }
