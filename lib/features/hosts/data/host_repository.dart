@@ -1,0 +1,3 @@
+class HostRepository {
+  const HostRepository();
+}
