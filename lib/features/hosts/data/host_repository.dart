@@ -8,6 +8,7 @@ abstract class HostRepository {
   Stream<List<Host>> watchAll();
   Future<List<Host>> getAll();
   Future<void> upsert(Host host);
+  Future<void> delete(int id);
 }
 
 class IsarHostRepository implements HostRepository {
@@ -51,6 +52,15 @@ class IsarHostRepository implements HostRepository {
       await isar.hosts.put(host);
     });
   }
+
+  @override
+  Future<void> delete(int id) async {
+    final isar = await _isar();
+    await isar.writeTxn(() async {
+      await isar.hosts.delete(id);
+    });
+  }
+
 }
 
 class InMemoryHostRepository implements HostRepository {
@@ -83,6 +93,12 @@ class InMemoryHostRepository implements HostRepository {
     } else {
       _hosts.add(host);
     }
+    _controller.add(List<Host>.from(_hosts));
+  }
+
+  @override
+  Future<void> delete(int id) async {
+    _hosts.removeWhere((item) => item.id == id);
     _controller.add(List<Host>.from(_hosts));
   }
 }
