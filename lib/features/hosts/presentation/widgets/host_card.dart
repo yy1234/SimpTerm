@@ -22,9 +22,9 @@ class HostCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: theme.colorScheme.outline),
       ),
       child: Row(
         children: [
@@ -32,9 +32,9 @@ class HostCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFF0B1220),
+              color: theme.colorScheme.surfaceVariant,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF1E293B)),
+              border: Border.all(color: theme.colorScheme.outline),
             ),
             child: Icon(icon, color: theme.colorScheme.primary),
           ),
@@ -45,10 +45,12 @@ class HostCard extends StatelessWidget {
               children: [
                 Text(alias, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 4),
-                Text('$username • $host',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF94A3B8),
-                    )),
+                Text(
+                  '$username • $host',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),

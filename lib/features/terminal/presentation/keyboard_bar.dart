@@ -55,18 +55,18 @@ class _KeyboardBarState extends State<KeyboardBar> {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        _key('Esc', TerminalKey.escape),
-        _key('Tab', TerminalKey.tab),
-        _toggle('Ctrl', _ctrl, () => setState(() => _ctrl = !_ctrl)),
-        _toggle('Alt', _alt, () => setState(() => _alt = !_alt)),
-        _key('←', TerminalKey.arrowLeft, longPressKey: TerminalKey.pageUp),
-        _key('↑', TerminalKey.arrowUp, longPressKey: TerminalKey.pageUp),
-        _key('↓', TerminalKey.arrowDown, longPressKey: TerminalKey.pageDown),
-        _key('→', TerminalKey.arrowRight, longPressKey: TerminalKey.pageDown),
-      ],
-    ),
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _key('Esc', TerminalKey.escape),
+          _key('Tab', TerminalKey.tab),
+          _toggle('Ctrl', _ctrl, () => setState(() => _ctrl = !_ctrl)),
+          _toggle('Alt', _alt, () => setState(() => _alt = !_alt)),
+          _key('←', TerminalKey.arrowLeft, longPressKey: TerminalKey.pageUp),
+          _key('↑', TerminalKey.arrowUp, longPressKey: TerminalKey.pageUp),
+          _key('↓', TerminalKey.arrowDown, longPressKey: TerminalKey.pageDown),
+          _key('→', TerminalKey.arrowRight, longPressKey: TerminalKey.pageDown),
+        ],
+      ),
     );
   }
 }
@@ -79,8 +79,10 @@ class _KeyCap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = active ? const Color(0xFF1D4ED8) : const Color(0xFF0F172A);
-    final border = active ? const Color(0xFF60A5FA) : const Color(0xFF1E293B);
+    final theme = Theme.of(context);
+    final bg = active ? theme.colorScheme.primaryContainer : theme.colorScheme.surfaceVariant;
+    final border = active ? theme.colorScheme.primary : theme.colorScheme.outline;
+    final textColor = active ? theme.colorScheme.onPrimaryContainer : theme.colorScheme.onSurface;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -90,7 +92,7 @@ class _KeyCap extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: const TextStyle(color: Colors.white, fontSize: 12),
+        style: TextStyle(color: textColor, fontSize: 12),
       ),
     );
   }

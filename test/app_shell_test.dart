@@ -3,11 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simptem/app_shell.dart';
 
+import 'test_app.dart';
+
 void main() {
-  testWidgets('bottom nav has Hosts/Terminal/Settings', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: AppShell())));
-    expect(find.text('Hosts'), findsWidgets);
-    expect(find.text('Terminal'), findsWidgets);
-    expect(find.text('Settings'), findsWidgets);
+  testWidgets('bottom nav shows localized labels', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: buildTestApp(
+          const AppShell(),
+          locale: const Locale('zh'),
+        ),
+      ),
+    );
+    expect(find.text('主机'), findsWidgets);
+    expect(find.text('终端'), findsWidgets);
+    expect(find.text('设置'), findsWidgets);
   });
 }

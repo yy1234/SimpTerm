@@ -90,6 +90,6 @@ class TerminalSessionController extends StateNotifier<TerminalSessionState> {
   }
 
   String _mapError(Object error) {
-    return '连接失败：${error.toString()}';
+    return error.toString();
   }
 }
