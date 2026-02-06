@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:simptem/core/di/hosts_providers.dart';
 import 'package:simptem/features/hosts/data/models/host.dart';
 import 'package:simptem/core/di/security_providers.dart';
 import 'package:simptem/core/di/terminal_providers.dart';
 import 'package:simptem/features/hosts/presentation/quick_connect_sheet.dart';
+import 'package:simptem/features/hosts/presentation/host_form_page.dart';
 import 'package:simptem/features/hosts/application/host_credentials.dart';
 import 'package:simptem/features/hosts/presentation/widgets/host_card.dart';
 import 'package:simptem/features/terminal/application/terminal_session_controller.dart';
@@ -80,6 +82,33 @@ class HostsListPage extends ConsumerWidget {
       );
     }
   }
+
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref, Host host) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete host?'),
+          content: Text(host.alias.isNotEmpty ? host.alias : host.hostname),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await ref.read(hostRepositoryProvider).delete(host.id);
+    }
+  }
+
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -191,13 +220,48 @@ class HostsListPage extends ConsumerWidget {
                       separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final host = items[index];
-                        return GestureDetector(
-                          onTap: () => _connectFromHistory(context, ref, host),
-                          child: HostCard(
-                            alias: host.alias,
-                            host: host.hostname,
-                            username: host.username,
-                            icon: Icons.lan_outlined,
+                        return Slidable(
+                          key: ValueKey('host-${host.id}'),
+                          startActionPane: ActionPane(
+                            motion: const DrawerMotion(),
+                            children: [
+                              SlidableAction(
+                                key: Key('host-action-connect-${host.id}'),
+                                onPressed: (_) => _connectFromHistory(context, ref, host),
+                                backgroundColor: theme.colorScheme.primary,
+                                foregroundColor: theme.colorScheme.onPrimary,
+                                icon: Icons.play_arrow_rounded,
+                              ),
+                              SlidableAction(
+                                key: Key('host-action-edit-${host.id}'),
+                                onPressed: (_) {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => HostFormPage(initialHost: host),
+                                    ),
+                                  );
+                                },
+                                backgroundColor: theme.colorScheme.secondary,
+                                foregroundColor: theme.colorScheme.onSecondary,
+                                icon: Icons.edit,
+                              ),
+                              SlidableAction(
+                                key: Key('host-action-delete-${host.id}'),
+                                onPressed: (_) => _confirmDelete(context, ref, host),
+                                backgroundColor: theme.colorScheme.error,
+                                foregroundColor: theme.colorScheme.onError,
+                                icon: Icons.delete,
+                              ),
+                            ],
+                          ),
+                          child: GestureDetector(
+                            onTap: () => _connectFromHistory(context, ref, host),
+                            child: HostCard(
+                              alias: host.alias,
+                              host: host.hostname,
+                              username: host.username,
+                              icon: Icons.lan_outlined,
+                            ),
                           ),
                         );
                       },

@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:simptem/core/data/isar_service.dart';
+import 'package:simptem/core/di/hosts_providers.dart';
 import 'package:simptem/features/groups/data/group_repository.dart';
 import 'package:simptem/features/groups/data/models/group.dart';
 
