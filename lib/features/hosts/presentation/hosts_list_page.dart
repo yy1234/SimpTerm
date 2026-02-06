@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:simptem/core/di/hosts_providers.dart';
+import 'package:simptem/core/di/group_providers.dart';
+import 'package:simptem/core/di/tag_providers.dart';
 import 'package:simptem/features/hosts/data/models/host.dart';
+import 'package:simptem/features/groups/data/models/group.dart';
+import 'package:simptem/features/tags/data/models/tag.dart';
 import 'package:simptem/core/di/security_providers.dart';
 import 'package:simptem/core/di/terminal_providers.dart';
 import 'package:simptem/features/hosts/presentation/quick_connect_sheet.dart';
@@ -115,6 +119,13 @@ class HostsListPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final loc = AppLocalizations.of(context)!;
     final hostsAsync = ref.watch(hostsStreamProvider);
+    final groupsAsync = ref.watch(groupsStreamProvider);
+    final tagsAsync = ref.watch(tagsStreamProvider);
+
+    final groups = groupsAsync.valueOrNull ?? const <Group>[];
+    final tags = tagsAsync.valueOrNull ?? const <Tag>[];
+    final groupMap = {for (final group in groups) group.id: group.name};
+    final tagMap = {for (final tag in tags) tag.id: tag.name};
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
@@ -261,6 +272,11 @@ class HostsListPage extends ConsumerWidget {
                               host: host.hostname,
                               username: host.username,
                               icon: Icons.lan_outlined,
+                              groupLabel: host.groupId != null ? groupMap[host.groupId] : null,
+                              tagLabels: [
+                                for (final tagId in host.tagIds)
+                                  if (tagMap[tagId] != null) tagMap[tagId]!,
+                              ],
                             ),
                           ),
                         );
