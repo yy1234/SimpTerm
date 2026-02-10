@@ -110,16 +110,16 @@ abstract class AppLocalizations {
   /// **'Hosts'**
   String get navHosts;
 
-  /// No description provided for @navTerminal.
+  /// No description provided for @navConnections.
   ///
   /// In en, this message translates to:
-  /// **'Terminal'**
-  String get navTerminal;
+  /// **'Connections'**
+  String get navConnections;
 
   /// No description provided for @navSettings.
   ///
   /// In en, this message translates to:
-  /// **'Settings'**
+  /// **'Profile'**
   String get navSettings;
 
   /// No description provided for @settingsTitle.
@@ -139,6 +139,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get settingsLanguageLabel;
+
+  /// No description provided for @settingsFontFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Font Family'**
+  String get settingsFontFamily;
+
+  /// No description provided for @settingsFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Font Size'**
+  String get settingsFontSize;
+
+  /// No description provided for @settingsBiometricLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric Lock'**
+  String get settingsBiometricLock;
+
+  /// No description provided for @settingsBiometricLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Require authentication to open'**
+  String get settingsBiometricLockSubtitle;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// No description provided for @sectionAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get sectionAppearance;
+
+  /// No description provided for @sectionTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal'**
+  String get sectionTerminal;
+
+  /// No description provided for @sectionSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get sectionSecurity;
+
+  /// No description provided for @sectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get sectionAbout;
+
+  /// No description provided for @sectionConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get sectionConnection;
+
+  /// No description provided for @sectionAuthentication.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication'**
+  String get sectionAuthentication;
+
+  /// No description provided for @sectionIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity'**
+  String get sectionIdentity;
+
+  /// No description provided for @sectionOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get sectionOrganization;
 
   /// No description provided for @themeSystem.
   ///
@@ -182,6 +260,12 @@ abstract class AppLocalizations {
   /// **'Search hosts'**
   String get hostsSearchHint;
 
+  /// No description provided for @hostsSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching hosts'**
+  String get hostsSearchNoResults;
+
   /// No description provided for @hostsEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -199,6 +283,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load failed: {error}'**
   String hostsLoadFailed(Object error);
+
+  /// No description provided for @addHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Host'**
+  String get addHost;
+
+  /// No description provided for @editHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Host'**
+  String get editHost;
+
+  /// No description provided for @deleteHostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete host?'**
+  String get deleteHostTitle;
+
+  /// No description provided for @ungrouped.
+  ///
+  /// In en, this message translates to:
+  /// **'Ungrouped'**
+  String get ungrouped;
 
   /// No description provided for @quickConnectTitle.
   ///
@@ -326,11 +434,143 @@ abstract class AppLocalizations {
   /// **'Error'**
   String get terminalStatusError;
 
+  /// No description provided for @terminalStatusErrorWithDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {details}'**
+  String terminalStatusErrorWithDetails(Object details);
+
   /// No description provided for @terminalStatusDisconnected.
   ///
   /// In en, this message translates to:
   /// **'Disconnected'**
   String get terminalStatusDisconnected;
+
+  /// No description provided for @connectionsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active connections'**
+  String get connectionsEmptyTitle;
+
+  /// No description provided for @connectionsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a host from the Hosts tab'**
+  String get connectionsEmptySubtitle;
+
+  /// No description provided for @aliasLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Alias'**
+  String get aliasLabel;
+
+  /// No description provided for @aliasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'My server'**
+  String get aliasHint;
+
+  /// No description provided for @groupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get groupLabel;
+
+  /// No description provided for @groupNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get groupNameHint;
+
+  /// No description provided for @tagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tagsLabel;
+
+  /// No description provided for @tagNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get tagNameHint;
+
+  /// No description provided for @newGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New Group'**
+  String get newGroup;
+
+  /// No description provided for @newTag.
+  ///
+  /// In en, this message translates to:
+  /// **'New Tag'**
+  String get newTag;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @disconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get disconnect;
+
+  /// No description provided for @reconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get reconnect;
+
+  /// No description provided for @terminalReconnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect failed'**
+  String get terminalReconnectFailed;
+
+  /// No description provided for @terminalReconnectFailedWithReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect failed: {reason}'**
+  String terminalReconnectFailedWithReason(Object reason);
+
+  /// No description provided for @closeTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Tab'**
+  String get closeTab;
 
   /// No description provided for @errorClipboardEmpty.
   ///
@@ -379,6 +619,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection failed: {details}'**
   String errorConnectionFailedWithDetails(Object details);
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @profileAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security, Cloud, and Subscription'**
+  String get profileAccountSubtitle;
+
+  /// No description provided for @profileSshId.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH.id'**
+  String get profileSshId;
+
+  /// No description provided for @profileHelpFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Feedback'**
+  String get profileHelpFeedback;
+
+  /// No description provided for @profileDiscordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join our Discord'**
+  String get profileDiscordTitle;
+
+  /// No description provided for @profileDiscordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your feedback on the SimpTerm iOS app and get the latest updates in our Discord community.'**
+  String get profileDiscordSubtitle;
+
+  /// No description provided for @profileShareFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your feedback'**
+  String get profileShareFeedback;
+
+  /// No description provided for @profileComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get profileComingSoon;
+
+  /// No description provided for @profileAccountCenterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get profileAccountCenterTitle;
+
+  /// No description provided for @profileCloudSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Sync'**
+  String get profileCloudSync;
+
+  /// No description provided for @profileSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get profileSubscription;
+
+  /// No description provided for @profileSshIdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH.id'**
+  String get profileSshIdTitle;
+
+  /// No description provided for @profileHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Feedback'**
+  String get profileHelpTitle;
+
+  /// No description provided for @profileFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQ'**
+  String get profileFaq;
+
+  /// No description provided for @profileContactSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Support'**
+  String get profileContactSupport;
+
+  /// No description provided for @settingsTerminalTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal Theme'**
+  String get settingsTerminalTheme;
+
+  /// No description provided for @terminalThemeFollowSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow app theme'**
+  String get terminalThemeFollowSystem;
+
+  /// No description provided for @settingsCursorStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cursor Style'**
+  String get settingsCursorStyle;
+
+  /// No description provided for @settingsReconnectAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect Attempts'**
+  String get settingsReconnectAttempts;
+
+  /// No description provided for @settingsReconnectDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect Delay'**
+  String get settingsReconnectDelay;
+
+  /// No description provided for @settingsReconnectDelayUnitSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get settingsReconnectDelayUnitSeconds;
+
+  /// No description provided for @settingsReconnectDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get settingsReconnectDisabled;
+
+  /// No description provided for @cursorStyleBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get cursorStyleBlock;
+
+  /// No description provided for @cursorStyleUnderline.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline'**
+  String get cursorStyleUnderline;
+
+  /// No description provided for @cursorStyleBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar'**
+  String get cursorStyleBar;
+
+  /// No description provided for @hostTerminalFollowGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow global setting'**
+  String get hostTerminalFollowGlobal;
 }
 
 class _AppLocalizationsDelegate

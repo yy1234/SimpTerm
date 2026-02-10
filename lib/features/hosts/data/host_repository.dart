@@ -34,6 +34,8 @@ class IsarHostRepository implements HostRepository {
   Future<void> upsert(Host host) async {
     final isar = await _isar();
     await isar.writeTxn(() async {
+      // 以 hostname + username + port 作为“逻辑唯一键”，
+      // 避免同一主机重复创建多条记录。
       final existing = await isar.hosts
           .filter()
           .hostnameEqualTo(host.hostname)
@@ -43,12 +45,20 @@ class IsarHostRepository implements HostRepository {
           .portEqualTo(host.port)
           .findFirst();
       if (existing != null) {
+        // 更新时必须保留业务字段，避免编辑或连接后丢失分组/标签等信息。
         existing.alias = host.alias;
         existing.authType = host.authType;
+        existing.groupId = host.groupId;
+        existing.tagIds = List<int>.from(host.tagIds);
+        existing.osType = host.osType;
         existing.lastUsedAt = host.lastUsedAt;
+        existing.terminalThemeIdOverride = host.terminalThemeIdOverride;
+        existing.terminalFontSizeOverride = host.terminalFontSizeOverride;
+        existing.terminalCursorStyleOverride = host.terminalCursorStyleOverride;
         await isar.hosts.put(existing);
         return;
       }
+      // 首次写入。
       await isar.hosts.put(host);
     });
   }
@@ -60,7 +70,6 @@ class IsarHostRepository implements HostRepository {
       await isar.hosts.delete(id);
     });
   }
-
 }
 
 class InMemoryHostRepository implements HostRepository {

@@ -57,8 +57,23 @@ const HostSchema = CollectionSchema(
       name: r'tagIds',
       type: IsarType.longList,
     ),
-    r'username': PropertySchema(
+    r'terminalCursorStyleOverride': PropertySchema(
       id: 8,
+      name: r'terminalCursorStyleOverride',
+      type: IsarType.string,
+    ),
+    r'terminalFontSizeOverride': PropertySchema(
+      id: 9,
+      name: r'terminalFontSizeOverride',
+      type: IsarType.double,
+    ),
+    r'terminalThemeIdOverride': PropertySchema(
+      id: 10,
+      name: r'terminalThemeIdOverride',
+      type: IsarType.string,
+    ),
+    r'username': PropertySchema(
+      id: 11,
       name: r'username',
       type: IsarType.string,
     )
@@ -88,6 +103,18 @@ int _hostEstimateSize(
   bytesCount += 3 + object.hostname.length * 3;
   bytesCount += 3 + object.osType.length * 3;
   bytesCount += 3 + object.tagIds.length * 8;
+  {
+    final value = object.terminalCursorStyleOverride;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.terminalThemeIdOverride;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.username.length * 3;
   return bytesCount;
 }
@@ -106,7 +133,10 @@ void _hostSerialize(
   writer.writeString(offsets[5], object.osType);
   writer.writeLong(offsets[6], object.port);
   writer.writeLongList(offsets[7], object.tagIds);
-  writer.writeString(offsets[8], object.username);
+  writer.writeString(offsets[8], object.terminalCursorStyleOverride);
+  writer.writeDouble(offsets[9], object.terminalFontSizeOverride);
+  writer.writeString(offsets[10], object.terminalThemeIdOverride);
+  writer.writeString(offsets[11], object.username);
 }
 
 Host _hostDeserialize(
@@ -125,7 +155,10 @@ Host _hostDeserialize(
   object.osType = reader.readString(offsets[5]);
   object.port = reader.readLong(offsets[6]);
   object.tagIds = reader.readLongList(offsets[7]) ?? [];
-  object.username = reader.readString(offsets[8]);
+  object.terminalCursorStyleOverride = reader.readStringOrNull(offsets[8]);
+  object.terminalFontSizeOverride = reader.readDoubleOrNull(offsets[9]);
+  object.terminalThemeIdOverride = reader.readStringOrNull(offsets[10]);
+  object.username = reader.readString(offsets[11]);
   return object;
 }
 
@@ -153,6 +186,12 @@ P _hostDeserializeProp<P>(
     case 7:
       return (reader.readLongList(offset) ?? []) as P;
     case 8:
+      return (reader.readStringOrNull(offset)) as P;
+    case 9:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 10:
+      return (reader.readStringOrNull(offset)) as P;
+    case 11:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1139,6 +1178,402 @@ extension HostQueryFilter on QueryBuilder<Host, Host, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'terminalCursorStyleOverride',
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'terminalCursorStyleOverride',
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'terminalCursorStyleOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'terminalCursorStyleOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'terminalCursorStyleOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'terminalCursorStyleOverride',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'terminalCursorStyleOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'terminalCursorStyleOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideContains(String value,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'terminalCursorStyleOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'terminalCursorStyleOverride',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'terminalCursorStyleOverride',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalCursorStyleOverrideIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'terminalCursorStyleOverride',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalFontSizeOverrideIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'terminalFontSizeOverride',
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalFontSizeOverrideIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'terminalFontSizeOverride',
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalFontSizeOverrideEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'terminalFontSizeOverride',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalFontSizeOverrideGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'terminalFontSizeOverride',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalFontSizeOverrideLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'terminalFontSizeOverride',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalFontSizeOverrideBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'terminalFontSizeOverride',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'terminalThemeIdOverride',
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'terminalThemeIdOverride',
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'terminalThemeIdOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'terminalThemeIdOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'terminalThemeIdOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'terminalThemeIdOverride',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'terminalThemeIdOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'terminalThemeIdOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideContains(String value,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'terminalThemeIdOverride',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'terminalThemeIdOverride',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'terminalThemeIdOverride',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterFilterCondition>
+      terminalThemeIdOverrideIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'terminalThemeIdOverride',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<Host, Host, QAfterFilterCondition> usernameEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -1358,6 +1793,43 @@ extension HostQuerySortBy on QueryBuilder<Host, Host, QSortBy> {
     });
   }
 
+  QueryBuilder<Host, Host, QAfterSortBy> sortByTerminalCursorStyleOverride() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalCursorStyleOverride', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterSortBy>
+      sortByTerminalCursorStyleOverrideDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalCursorStyleOverride', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterSortBy> sortByTerminalFontSizeOverride() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalFontSizeOverride', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterSortBy> sortByTerminalFontSizeOverrideDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalFontSizeOverride', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterSortBy> sortByTerminalThemeIdOverride() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalThemeIdOverride', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterSortBy> sortByTerminalThemeIdOverrideDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalThemeIdOverride', Sort.desc);
+    });
+  }
+
   QueryBuilder<Host, Host, QAfterSortBy> sortByUsername() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'username', Sort.asc);
@@ -1468,6 +1940,43 @@ extension HostQuerySortThenBy on QueryBuilder<Host, Host, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Host, Host, QAfterSortBy> thenByTerminalCursorStyleOverride() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalCursorStyleOverride', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterSortBy>
+      thenByTerminalCursorStyleOverrideDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalCursorStyleOverride', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterSortBy> thenByTerminalFontSizeOverride() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalFontSizeOverride', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterSortBy> thenByTerminalFontSizeOverrideDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalFontSizeOverride', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterSortBy> thenByTerminalThemeIdOverride() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalThemeIdOverride', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Host, Host, QAfterSortBy> thenByTerminalThemeIdOverrideDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'terminalThemeIdOverride', Sort.desc);
+    });
+  }
+
   QueryBuilder<Host, Host, QAfterSortBy> thenByUsername() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'username', Sort.asc);
@@ -1534,6 +2043,28 @@ extension HostQueryWhereDistinct on QueryBuilder<Host, Host, QDistinct> {
     });
   }
 
+  QueryBuilder<Host, Host, QDistinct> distinctByTerminalCursorStyleOverride(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'terminalCursorStyleOverride',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Host, Host, QDistinct> distinctByTerminalFontSizeOverride() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'terminalFontSizeOverride');
+    });
+  }
+
+  QueryBuilder<Host, Host, QDistinct> distinctByTerminalThemeIdOverride(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'terminalThemeIdOverride',
+          caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<Host, Host, QDistinct> distinctByUsername(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1594,6 +2125,27 @@ extension HostQueryProperty on QueryBuilder<Host, Host, QQueryProperty> {
   QueryBuilder<Host, List<int>, QQueryOperations> tagIdsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'tagIds');
+    });
+  }
+
+  QueryBuilder<Host, String?, QQueryOperations>
+      terminalCursorStyleOverrideProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'terminalCursorStyleOverride');
+    });
+  }
+
+  QueryBuilder<Host, double?, QQueryOperations>
+      terminalFontSizeOverrideProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'terminalFontSizeOverride');
+    });
+  }
+
+  QueryBuilder<Host, String?, QQueryOperations>
+      terminalThemeIdOverrideProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'terminalThemeIdOverride');
     });
   }
 

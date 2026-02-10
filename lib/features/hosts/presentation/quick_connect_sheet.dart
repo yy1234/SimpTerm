@@ -4,9 +4,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:simptem/app_shell.dart';
+import 'package:simptem/core/theme/design_tokens.dart';
+import 'package:simptem/core/widgets/app_text_field.dart';
 import 'package:simptem/features/hosts/application/quick_connect_controller.dart';
 import 'package:simptem/features/hosts/application/ssh_uri_parser.dart';
-import 'package:simptem/features/terminal/presentation/terminal_page.dart';
 import 'package:simptem/l10n/app_localizations.dart';
 
 class QuickConnectSheet extends ConsumerStatefulWidget {
@@ -115,6 +117,24 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
     }
   }
 
+  Future<void> _doConnect() async {
+    final controller = ref.read(quickConnectControllerProvider.notifier);
+    final state = ref.read(quickConnectControllerProvider);
+
+    if (!state.isValid) {
+      controller.setError(QuickConnectError.incompleteForm);
+      return;
+    }
+
+    final ok = await controller.connect();
+
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context, rootNavigator: true).maybePop();
+      ref.read(shellTabIndexProvider.notifier).state = 1;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -122,39 +142,42 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
     final state = ref.watch(quickConnectControllerProvider);
     final controller = ref.read(quickConnectControllerProvider.notifier);
     final errorText = _errorMessage(state.error, state.errorDetails, loc);
-    final surface = theme.colorScheme.surface;
-    final outlineVariant = theme.colorScheme.outlineVariant;
 
     return Material(
-      color: surface,
+      color: theme.colorScheme.surface,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           child: Padding(
             padding: EdgeInsets.only(
-              left: 20,
-              right: 20,
-              top: 16,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+              left: AppSpacing.xl,
+              right: AppSpacing.xl,
+              top: AppSpacing.lg,
+              bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // ─── Drag handle ─────────────────────────────
                 Center(
                   child: Container(
                     width: 44,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: outlineVariant,
-                      borderRadius: BorderRadius.circular(999),
+                      color: theme.colorScheme.outlineVariant,
+                      borderRadius: AppRadius.fullAll,
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
+
+                // ─── Title bar ───────────────────────────────
                 Row(
                   children: [
-                    Text(loc.quickConnectTitle, style: theme.textTheme.titleLarge),
+                    Text(loc.quickConnectTitle, style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    )),
                     const Spacer(),
                     TextButton.icon(
                       onPressed: _importFromClipboard,
@@ -163,36 +186,39 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.md),
+
+                // ─── Auth toggle ─────────────────────────────
                 SegmentedButton<AuthType>(
                   segments: [
                     ButtonSegment(value: AuthType.password, label: Text(loc.quickConnectPassword)),
                     ButtonSegment(value: AuthType.key, label: Text(loc.quickConnectPrivateKey)),
                   ],
                   selected: {state.authType},
-                  onSelectionChanged: (value) {
-                    controller.updateAuthType(value.first);
-                  },
+                  onSelectionChanged: (value) => controller.updateAuthType(value.first),
                 ),
-                const SizedBox(height: 16),
-                _Field(
+                const SizedBox(height: AppSpacing.lg),
+
+                // ─── Fields ──────────────────────────────────
+                AppTextField(
                   label: loc.quickConnectHostLabel,
                   icon: Icons.language,
                   hint: loc.quickConnectHostHint,
                   controller: _hostController,
                   onChanged: controller.updateHost,
                 ),
-                const SizedBox(height: 12),
-                _Field(
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
                   label: loc.quickConnectUsername,
                   icon: Icons.person_outline,
                   hint: loc.quickConnectUsernameHint,
                   controller: _usernameController,
                   onChanged: controller.updateUsername,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
+
                 if (state.authType == AuthType.password)
-                  _Field(
+                  AppTextField(
                     label: loc.quickConnectPassword,
                     icon: Icons.lock_outline,
                     obscure: true,
@@ -200,8 +226,9 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                     controller: _passwordController,
                     onChanged: controller.updatePassword,
                   ),
+
                 if (state.authType == AuthType.key) ...[
-                  _Field(
+                  AppTextField(
                     label: loc.quickConnectPrivateKey,
                     icon: Icons.key_outlined,
                     hint: loc.quickConnectPrivateKeyHint,
@@ -211,7 +238,7 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                     maxLines: 6,
                     keyboardType: TextInputType.multiline,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
                       Expanded(
@@ -221,7 +248,7 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                           label: Text(loc.quickConnectImportKeyFile),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () async {
@@ -239,8 +266,8 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  _Field(
+                  const SizedBox(height: AppSpacing.md),
+                  AppTextField(
                     label: loc.quickConnectPassphrase,
                     icon: Icons.lock_open_outlined,
                     hint: loc.quickConnectEnterField(loc.quickConnectPassphrase),
@@ -248,11 +275,14 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                     onChanged: controller.updatePassphrase,
                   ),
                 ],
-                const SizedBox(height: 12),
+
+                const SizedBox(height: AppSpacing.md),
+
+                // ─── Port + Save toggle ──────────────────────
                 Row(
                   children: [
                     Expanded(
-                      child: _Field(
+                      child: AppTextField(
                         label: loc.quickConnectPort,
                         icon: Icons.numbers,
                         hint: '22',
@@ -260,13 +290,11 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                         keyboardType: TextInputType.number,
                         onChanged: (value) {
                           final parsed = int.tryParse(value);
-                          if (parsed != null) {
-                            controller.updatePort(parsed);
-                          }
+                          if (parsed != null) controller.updatePort(parsed);
                         },
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: SwitchListTile.adaptive(
                         value: state.saveHost,
@@ -277,29 +305,25 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
                     ),
                   ],
                 ),
+
+                // ─── Error ───────────────────────────────────
                 if (errorText != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     errorText,
-                    style: theme.textTheme.bodySmall?.copyWith(color: Colors.redAccent),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
                   ),
                 ],
-                const SizedBox(height: 16),
+
+                const SizedBox(height: AppSpacing.lg),
+
+                // ─── Connect button ──────────────────────────
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: state.isValid && !state.isLoading
-                        ? () async {
-                            final rootNavigator = Navigator.of(context, rootNavigator: true);
-                            final ok = await controller.connect();
-                            if (!mounted || !ok) return;
-                            await rootNavigator.maybePop();
-                            if (!mounted) return;
-                            rootNavigator.push(
-                              MaterialPageRoute(builder: (_) => const TerminalPage()),
-                            );
-                          }
-                        : null,
+                    onPressed: state.isValid && !state.isLoading ? _doConnect : null,
                     child: state.isLoading
                         ? const SizedBox(
                             width: 18,
@@ -314,75 +338,6 @@ class _QuickConnectSheetState extends ConsumerState<QuickConnectSheet> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Field extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool obscure;
-  final String? hint;
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-  final int? minLines;
-  final int? maxLines;
-  final TextInputType? keyboardType;
-
-  const _Field({
-    required this.label,
-    required this.icon,
-    required this.controller,
-    required this.onChanged,
-    this.hint,
-    this.obscure = false,
-    this.minLines,
-    this.maxLines,
-    this.keyboardType,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: theme.textTheme.labelMedium),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          obscureText: obscure,
-          minLines: minLines,
-          maxLines: maxLines ?? 1,
-          keyboardType: keyboardType,
-          onChanged: onChanged,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurface,
-          ),
-          cursorColor: theme.colorScheme.onSurface,
-          decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: Icon(icon),
-            filled: true,
-            fillColor: theme.colorScheme.surfaceVariant,
-            hintStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface.withOpacity(0.6),
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: theme.colorScheme.outline),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: theme.colorScheme.outline),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: theme.colorScheme.primary),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

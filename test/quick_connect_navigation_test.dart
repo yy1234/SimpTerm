@@ -25,6 +25,18 @@ class _FakeSshManager implements TerminalSessionManager {
   }
 }
 
+class _FailingSshManager implements TerminalSessionManager {
+  @override
+  Future<SshSessionHandle> connect({
+    required String host,
+    required int port,
+    required String username,
+    required SshAuth auth,
+  }) async {
+    throw Exception('connection failed');
+  }
+}
+
 void main() {
   testWidgets('connect closes quick connect sheet', (tester) async {
     final repo = InMemoryHostRepository();
@@ -59,5 +71,40 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
 
     expect(find.byType(QuickConnectSheet, skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('connect failure keeps quick connect sheet open', (tester) async {
+    final repo = InMemoryHostRepository();
+    final vault = InMemoryCredentialVault();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          hostRepositoryProvider.overrideWithValue(repo),
+          sshSessionManagerProvider.overrideWithValue(_FailingSshManager()),
+          credentialVaultProvider.overrideWithValue(vault),
+        ],
+        child: buildTestApp(const HostsListPage()),
+      ),
+    );
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final fields = find.descendant(
+      of: find.byType(QuickConnectSheet),
+      matching: find.byType(TextField),
+    );
+
+    await tester.enterText(fields.at(0), '10.0.0.2');
+    await tester.enterText(fields.at(1), 'root');
+    await tester.enterText(fields.at(2), 'bad');
+    await tester.pump();
+
+    await tester.tap(find.text('Connect'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.byType(QuickConnectSheet, skipOffstage: false), findsOneWidget);
   });
 }

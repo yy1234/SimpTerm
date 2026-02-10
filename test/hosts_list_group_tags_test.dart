@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:simptem/core/di/hosts_providers.dart';
 import 'package:simptem/core/di/group_providers.dart';
+import 'package:simptem/core/di/hosts_providers.dart';
 import 'package:simptem/core/di/tag_providers.dart';
 import 'package:simptem/features/groups/data/group_repository.dart';
 import 'package:simptem/features/groups/data/models/group.dart';
@@ -56,8 +56,42 @@ void main() {
     });
     await tester.pumpAndSettle();
 
-    expect(find.text('Office'), findsOneWidget);
+    expect(find.text('Office'), findsWidgets);
     expect(find.text('Prod'), findsOneWidget);
     expect(find.text('DB'), findsOneWidget);
+  });
+
+  testWidgets('hosts list shows terminal appearance chip when overridden', (
+    tester,
+  ) async {
+    final hostRepo = InMemoryHostRepository();
+    final groupRepo = InMemoryGroupRepository();
+    final tagRepo = InMemoryTagRepository();
+
+    final host = Host()
+      ..id = 2
+      ..alias = 'Ubuntu VM'
+      ..hostname = '10.0.0.9'
+      ..username = 'dev'
+      ..port = 22
+      ..terminalThemeIdOverride = 'nord';
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          hostRepositoryProvider.overrideWithValue(hostRepo),
+          groupRepositoryProvider.overrideWithValue(groupRepo),
+          tagRepositoryProvider.overrideWithValue(tagRepo),
+        ],
+        child: buildTestApp(const HostsListPage()),
+      ),
+    );
+
+    await tester.runAsync(() async {
+      await hostRepo.upsert(host);
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nord'), findsOneWidget);
   });
 }
