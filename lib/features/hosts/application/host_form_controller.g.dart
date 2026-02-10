@@ -7,7 +7,7 @@ part of 'host_form_controller.dart';
 // **************************************************************************
 
 String _$hostFormControllerHash() =>
-    r'0c9d31e38635d5a94ecfc6c5992b6776af82b7f9';
+    r'acb28690967d9e7b9e64f451c8a28fee6fd0356c';
 
 /// Copied from Dart SDK
 class _SystemHash {

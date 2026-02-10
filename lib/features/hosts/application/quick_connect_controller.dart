@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:simptem/core/analytics/activation_metrics.dart';
 import 'package:simptem/core/di/hosts_providers.dart';
 import 'package:simptem/core/di/security_providers.dart';
-import 'package:simptem/core/di/terminal_providers.dart';
-import 'package:simptem/features/terminal/application/terminal_session_controller.dart';
-import 'package:simptem/features/terminal/data/ssh_session_models.dart';
-import 'package:simptem/features/hosts/data/models/host.dart';
 import 'package:simptem/features/hosts/application/host_credentials.dart';
+import 'package:simptem/features/hosts/data/models/host.dart';
+import 'package:simptem/features/terminal/application/connect_host_use_case.dart';
+import 'package:simptem/features/terminal/data/ssh_session_models.dart';
 
 part 'quick_connect_controller.g.dart';
 
@@ -20,15 +20,14 @@ enum QuickConnectError {
   connectFailed,
 }
 
-
 class _Unset {
   const _Unset();
 }
 
 const _unset = _Unset();
 
-
 @immutable
+/// Quick Connect 表单状态：包含输入值、加载状态和错误信息。
 class QuickConnectState {
   final AuthType authType;
   final String host;
@@ -89,12 +88,20 @@ class QuickConnectState {
       saveHost: saveHost ?? this.saveHost,
       isLoading: isLoading ?? this.isLoading,
       error: error == _unset ? this.error : error as QuickConnectError?,
-      errorDetails: errorDetails == _unset ? this.errorDetails : errorDetails as String?,
+      errorDetails: errorDetails == _unset
+          ? this.errorDetails
+          : errorDetails as String?,
     );
   }
 }
 
 @riverpod
+/// Quick Connect 的核心控制器。
+///
+/// 负责三件事：
+/// 1) 维护表单状态；
+/// 2) 通过连接用例发起 SSH 连接；
+/// 3) 连接成功后按需落库凭据。
 class QuickConnectController extends _$QuickConnectController {
   @override
   QuickConnectState build() {
@@ -149,6 +156,7 @@ class QuickConnectController extends _$QuickConnectController {
   }
 
   Future<bool> connect() async {
+    // 第一步：先做最小表单校验，避免无效连接请求进入底层。
     if (!state.isValid) {
       state = state.copyWith(
         error: QuickConnectError.incompleteForm,
@@ -159,61 +167,72 @@ class QuickConnectController extends _$QuickConnectController {
 
     state = state.copyWith(isLoading: true, error: null, errorDetails: null);
 
+    final host = state.host.trim();
+    final username = state.username.trim();
+
     final auth = switch (state.authType) {
       AuthType.password => SshAuth.password(state.password),
       AuthType.key => SshAuth.key(
-          privateKey: state.privateKey,
-          passphrase: state.passphrase.trim().isEmpty ? null : state.passphrase,
-        ),
+        privateKey: state.privateKey,
+        passphrase: state.passphrase.trim().isEmpty ? null : state.passphrase,
+      ),
     };
 
-    final controller = ref.read(terminalSessionControllerProvider.notifier);
-    await controller.connect(
-      TerminalConnectRequest(
-        host: state.host.trim(),
+    final useCase = ref.read(connectHostUseCaseProvider);
+    final result = await useCase.execute(
+      request: ConnectHostRequest(
+        host: host,
         port: state.port,
-        username: state.username.trim(),
+        username: username,
         auth: auth,
+        label: '$username@$host',
+        analyticsSource: ConnectSource.quickConnect,
+        analyticsAuthType: state.authType == AuthType.password
+            ? ConnectAuthType.password
+            : ConnectAuthType.key,
       ),
     );
 
-    final terminalState = ref.read(terminalSessionControllerProvider);
-    final ok = terminalState.status == TerminalStatus.connected;
+    final ok = result.ok;
 
+    // 按用户选择保存主机与凭据，便于后续一键连接。
     if (ok && state.saveHost) {
       final repo = ref.read(hostRepositoryProvider);
       final vault = ref.read(credentialVaultProvider);
       final authType = state.authType == AuthType.password ? 'password' : 'key';
-      final host = Host()
-        ..alias = state.host.trim()
-        ..hostname = state.host.trim()
+      final savedHost = Host()
+        ..alias = host
+        ..hostname = host
         ..port = state.port
-        ..username = state.username.trim()
+        ..username = username
         ..authType = authType
         ..lastUsedAt = DateTime.now();
-      await repo.upsert(host);
+      await repo.upsert(savedHost);
 
       final payload = state.authType == AuthType.password
           ? HostCredentialPayload.password(state.password)
           : HostCredentialPayload.key(
               state.privateKey,
-              passphrase: state.passphrase.trim().isEmpty ? null : state.passphrase,
+              passphrase: state.passphrase.trim().isEmpty
+                  ? null
+                  : state.passphrase,
             );
       await vault.save(
         credentialId(
-          host: host.hostname,
-          port: host.port,
-          username: host.username,
-          authType: host.authType,
+          host: savedHost.hostname,
+          port: savedHost.port,
+          username: savedHost.username,
+          authType: savedHost.authType,
         ),
         encodeCredentialPayload(payload),
       );
     }
 
+    // 最后：回写 UI 状态，失败时透传底层错误详情。
     state = state.copyWith(
       isLoading: false,
       error: ok ? null : QuickConnectError.connectFailed,
-      errorDetails: ok ? null : terminalState.error,
+      errorDetails: ok ? null : result.errorDetails,
     );
 
     return ok;

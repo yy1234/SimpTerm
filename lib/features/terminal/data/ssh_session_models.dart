@@ -5,10 +5,8 @@ sealed class SshAuth {
   const SshAuth();
 
   const factory SshAuth.password(String password) = SshPasswordAuth;
-  const factory SshAuth.key({
-    required String privateKey,
-    String? passphrase,
-  }) = SshKeyAuth;
+  const factory SshAuth.key({required String privateKey, String? passphrase}) =
+      SshKeyAuth;
 }
 
 final class SshPasswordAuth extends SshAuth {
@@ -28,6 +26,7 @@ class SshConnectRequest {
   final String username;
   final SshAuth auth;
   final int keepAliveSeconds;
+  final Map<String, String> environment;
 
   const SshConnectRequest({
     required this.host,
@@ -35,6 +34,7 @@ class SshConnectRequest {
     required this.username,
     required this.auth,
     required this.keepAliveSeconds,
+    this.environment = const {},
   });
 }
 
@@ -44,6 +44,7 @@ class SshSessionHandle {
   final Stream<Uint8List> stderr;
   final StreamSink<Uint8List> stdin;
   final Future<void> done;
+  final Future<void> Function(int width, int height)? resizeTerminal;
   final Future<void> Function() close;
 
   SshSessionHandle({
@@ -52,6 +53,7 @@ class SshSessionHandle {
     required this.stderr,
     required this.stdin,
     required this.done,
+    this.resizeTerminal,
     required this.close,
   });
 

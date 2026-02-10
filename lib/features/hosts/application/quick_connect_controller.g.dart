@@ -7,9 +7,16 @@ part of 'quick_connect_controller.dart';
 // **************************************************************************
 
 String _$quickConnectControllerHash() =>
-    r'eff169186706bb5af124fcd5900cb9cdbff014b5';
+    r'16562a06e6e92658b27be9495ea9fe8bb7ed972f';
 
-/// See also [QuickConnectController].
+/// Quick Connect 的核心控制器。
+///
+/// 负责三件事：
+/// 1) 维护表单状态；
+/// 2) 通过连接用例发起 SSH 连接；
+/// 3) 连接成功后按需落库凭据。
+///
+/// Copied from [QuickConnectController].
 @ProviderFor(QuickConnectController)
 final quickConnectControllerProvider = AutoDisposeNotifierProvider<
     QuickConnectController, QuickConnectState>.internal(
